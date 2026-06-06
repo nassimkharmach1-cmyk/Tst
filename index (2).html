@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قالب منشورات ديوان</title>
+<link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#0a0806; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2rem; font-family:'Amiri',serif; gap:2rem; }
+  h1 { color:#c9a84c; font-family:'Scheherazade New',serif; font-size:1.5rem; opacity:0.7; }
+  .controls { background:#1a1408; border:1px solid rgba(201,168,76,0.2); border-radius:8px; padding:1.5rem; width:100%; max-width:540px; display:flex; flex-direction:column; gap:0.8rem; }
+  .controls label { color:#c9a84c; font-size:0.95rem; display:block; }
+  .controls textarea,.controls input { width:100%; background:rgba(13,11,7,0.8); border:1px solid rgba(201,168,76,0.2); border-radius:4px; color:#f5ead8; font-family:'Amiri',serif; font-size:1rem; padding:0.6rem 0.9rem; outline:none; text-align:right; resize:none; }
+  .controls textarea { min-height:80px; line-height:1.8; }
+  .controls textarea:focus,.controls input:focus { border-color:#8a6f30; }
+  .style-btns { display:flex; gap:0.5rem; flex-wrap:wrap; }
+  .style-btn { padding:0.4rem 1rem; border-radius:20px; border:1px solid rgba(201,168,76,0.3); background:none; color:#c8b896; font-family:'Amiri',serif; font-size:0.9rem; cursor:pointer; transition:all 0.2s; }
+  .style-btn.active,.style-btn:hover { background:#8a6f30; color:#0d0b07; border-color:#8a6f30; }
+  .gen-btn { background:linear-gradient(135deg,#8a6f30,#c9a84c); color:#0d0b07; border:none; padding:0.75rem; border-radius:4px; font-family:'Amiri',serif; font-size:1.1rem; font-weight:700; cursor:pointer; width:100%; }
+  .gen-btn:hover { background:linear-gradient(135deg,#c9a84c,#e8c97a); }
+  .canvas-wrap { position:relative; width:540px; max-width:100%; }
+  .post { width:540px; height:540px; max-width:100%; aspect-ratio:1; position:relative; overflow:hidden; border-radius:4px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:3rem; text-align:center; }
+  .post.s1 { background:#0d0b07; }
+  .post.s1 .bg-ornament { position:absolute; inset:0; background:radial-gradient(ellipse at 50% 0%,rgba(201,168,76,0.12) 0%,transparent 60%),radial-gradient(ellipse at 50% 100%,rgba(201,168,76,0.08) 0%,transparent 60%),repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(201,168,76,0.025) 40px,rgba(201,168,76,0.025) 41px),repeating-linear-gradient(-45deg,transparent,transparent 40px,rgba(201,168,76,0.025) 40px,rgba(201,168,76,0.025) 41px); }
+  .post.s1 .border-frame { position:absolute; inset:16px; border:1px solid rgba(201,168,76,0.25); border-radius:2px; pointer-events:none; }
+  .post.s1 .border-frame::before,.post.s1 .border-frame::after { content:'✦'; position:absolute; color:rgba(201,168,76,0.4); font-size:0.7rem; }
+  .post.s1 .border-frame::before { top:-0.5rem; right:-0.5rem; }
+  .post.s1 .border-frame::after { bottom:-0.5rem; left:-0.5rem; }
+  .post.s2 { background:linear-gradient(160deg,#060b1a 0%,#0d0b07 50%,#060b1a 100%); }
+  .post.s2 .bg-ornament { position:absolute; inset:0; background:radial-gradient(ellipse at 30% 30%,rgba(100,120,200,0.08) 0%,transparent 50%),radial-gradient(ellipse at 70% 70%,rgba(201,168,76,0.08) 0%,transparent 50%); }
+  .post.s2 .stars { position:absolute; inset:0; background-image:radial-gradient(1px 1px at 20% 15%,rgba(255,255,255,0.6) 0%,transparent 100%),radial-gradient(1px 1px at 80% 25%,rgba(255,255,255,0.5) 0%,transparent 100%),radial-gradient(1px 1px at 40% 70%,rgba(255,255,255,0.4) 0%,transparent 100%),radial-gradient(1px 1px at 90% 60%,rgba(255,255,255,0.6) 0%,transparent 100%),radial-gradient(1px 1px at 10% 80%,rgba(255,255,255,0.5) 0%,transparent 100%),radial-gradient(1.5px 1.5px at 50% 45%,rgba(201,168,76,0.7) 0%,transparent 100%); }
+  .post.s3 { background:linear-gradient(160deg,#1a1206,#241a08,#1a1206); }
+  .post.s3 .bg-ornament { position:absolute; inset:0; background:radial-gradient(ellipse at 20% 80%,rgba(201,168,76,0.07) 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(201,168,76,0.07) 0%,transparent 50%); }
+  .post.s3 .corner-tl,.post.s3 .corner-tr,.post.s3 .corner-bl,.post.s3 .corner-br { position:absolute; width:50px; height:50px; border-color:rgba(201,168,76,0.35); border-style:solid; }
+  .post.s3 .corner-tl { top:20px; right:20px; border-width:2px 2px 0 0; }
+  .post.s3 .corner-tr { top:20px; left:20px; border-width:2px 0 0 2px; }
+  .post.s3 .corner-bl { bottom:20px; right:20px; border-width:0 2px 2px 0; }
+  .post.s3 .corner-br { bottom:20px; left:20px; border-width:0 0 2px 2px; }
+  .post-content { position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; gap:1rem; width:100%; }
+  .top-ornament { color:rgba(201,168,76,0.5); font-size:0.9rem; letter-spacing:0.8rem; }
+  .post-verse { font-family:'Scheherazade New',serif; font-size:1.7rem; line-height:1.9; color:#f5ead8; white-space:pre-line; max-width:420px; }
+  .post-divider { width:120px; height:1px; background:linear-gradient(to right,transparent,rgba(201,168,76,0.6),transparent); position:relative; }
+  .post-divider::after { content:'❧'; position:absolute; top:-0.6rem; left:50%; transform:translateX(-50%); color:rgba(201,168,76,0.6); font-size:0.8rem; }
+  .post-author { color:rgba(201,168,76,0.8); font-size:1rem; font-style:italic; }
+  .post-brand { position:absolute; bottom:24px; left:50%; transform:translateX(-50%); z-index:2; display:flex; align-items:center; gap:0.5rem; background:rgba(13,11,7,0.6); border:1px solid rgba(201,168,76,0.2); padding:0.3rem 1rem; border-radius:20px; }
+  .post-brand span { color:#c9a84c; font-family:'Scheherazade New',serif; font-size:1rem; }
+  .post-brand small { color:rgba(201,168,76,0.5); font-size:0.75rem; }
+  .download-btn { background:linear-gradient(135deg,#8a6f30,#c9a84c); color:#0d0b07; border:none; padding:0.7rem 2rem; border-radius:4px; font-family:'Amiri',serif; font-size:1rem; font-weight:700; cursor:pointer; }
+  .download-note { color:rgba(201,168,76,0.4); font-size:0.8rem; text-align:center; }
+</style>
+</head>
+<body>
+<h1>✦ قالب منشورات ديوان ✦</h1>
+<div class="controls">
+  <div>
+    <label>✍️ المقطع الشعري</label>
+    <textarea id="verse-input" placeholder="اكتب بيت الشعر هنا...">أيا وطني الحبيبَ وإن نأيتُ
+فإن فؤادي الصبَّ لم يتغيَّبِ</textarea>
+  </div>
+  <div>
+    <label>🖋️ اسم الشاعر (اختياري)</label>
+    <input type="text" id="author-input" placeholder="اسم الشاعر...">
+  </div>
+  <div>
+    <label>🎨 النمط</label>
+    <div class="style-btns">
+      <button class="style-btn active" onclick="setStyle('s1',this)">كلاسيكي ذهبي</button>
+      <button class="style-btn" onclick="setStyle('s2',this)">سماء الليل</button>
+      <button class="style-btn" onclick="setStyle('s3',this)">ورقة عتيقة</button>
+    </div>
+  </div>
+  <button class="gen-btn" onclick="updatePost()">تحديث القالب ✦</button>
+</div>
+<div class="canvas-wrap">
+  <div class="post s1" id="post-card">
+    <div class="bg-ornament"></div>
+    <div class="border-frame"></div>
+    <div class="stars" style="display:none" id="stars-layer"></div>
+    <div class="corner-tl" style="display:none" id="c-tl"></div>
+    <div class="corner-tr" style="display:none" id="c-tr"></div>
+    <div class="corner-bl" style="display:none" id="c-bl"></div>
+    <div class="corner-br" style="display:none" id="c-br"></div>
+    <div class="post-content">
+      <div class="top-ornament">— ديوان —</div>
+      <div class="post-verse" id="post-verse">أيا وطني الحبيبَ وإن نأيتُ
+فإن فؤادي الصبَّ لم يتغيَّبِ</div>
+      <div class="post-divider"></div>
+      <div class="post-author" id="post-author" style="display:none"></div>
+    </div>
+    <div class="post-brand">
+      <span>ديوان</span>
+      <small>منصة الشعر العربي</small>
+    </div>
+  </div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:0.5rem">
+  <button class="download-btn" onclick="downloadPost()">📥 حفظ الصورة</button>
+  <p class="download-note">خذ screenshot للمنشور أو اضغط حفظ</p>
+</div>
+<script>
+let currentStyle='s1';
+function setStyle(s,btn){
+  currentStyle=s;
+  document.querySelectorAll('.style-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  updatePost();
+}
+function updatePost(){
+  const verse=document.getElementById('verse-input').value.trim();
+  const author=document.getElementById('author-input').value.trim();
+  const card=document.getElementById('post-card');
+  document.getElementById('post-verse').textContent=verse||'...';
+  const authorEl=document.getElementById('post-author');
+  if(author){authorEl.textContent='— '+author;authorEl.style.display='block';}
+  else{authorEl.style.display='none';}
+  card.className='post '+currentStyle;
+  document.getElementById('stars-layer').style.display=currentStyle==='s2'?'block':'none';
+  ['c-tl','c-tr','c-bl','c-br'].forEach(id=>{
+    document.getElementById(id).style.display=currentStyle==='s3'?'block':'none';
+  });
+  const verseEl=document.getElementById('post-verse');
+  const len=verse.length;
+  if(len>120)verseEl.style.fontSize='1.2rem';
+  else if(len>80)verseEl.style.fontSize='1.4rem';
+  else verseEl.style.fontSize='1.7rem';
+}
+function downloadPost(){
+  alert('📸 خذ screenshot للمنشور\n\nعلى الهاتف: اضغط زر الصوت + زر التشغيل معاً');
+}
+updatePost();
+</script>
+</body>
+</html>
